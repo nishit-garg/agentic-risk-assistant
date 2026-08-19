@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-risk-assistant"
+version = "0.1.0"
+description = "Production-grade multi-agent equity research and financial risk analysis platform."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    # Core Agentic & LLM Frameworks
+    "langgraph>=0.2.0",
+    "langchain>=0.2.0",
+    "langchain-openai>=0.1.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.2.0",
+
+    # Financial Data & Numerical/ML Tools
+    "yfinance>=0.2.38",
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+    "scikit-learn>=1.4.0",
+
+    # API Server & Asynchronous Networking
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.29.0",
+
+    # Utilities & Caching
+    "python-dotenv>=1.0.1",
+    "httpx>=0.27.0",
+    "redis>=5.0.0"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0"
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
