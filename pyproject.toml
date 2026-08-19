@@ -29,7 +29,8 @@ dependencies = [
     # Utilities & Caching
     "python-dotenv>=1.0.1",
     "httpx>=0.27.0",
-    "redis>=5.0.0"
+    "redis>=5.0.0",
+    "redisvl>=0.1.0"
 ]
 
 [project.optional-dependencies]

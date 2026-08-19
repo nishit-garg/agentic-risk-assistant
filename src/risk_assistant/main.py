@@ -4,6 +4,7 @@ from langchain_core.messages import HumanMessage
 
 from risk_assistant.agents.graph import agent_app
 from risk_assistant.config import settings
+from risk_assistant.db.redis_client import cache_get, cache_set
 from risk_assistant.schemas import ResearchResponse, ResearchRequest
 
 app = FastAPI(
@@ -27,15 +28,21 @@ async def health_check():
 async def run_equity_research(request: ResearchRequest):
     """
     Triggers the LangGraph multi-agent research workflow.
-
     Accepts a natural language query, extracts tickers, gathers quantitative market data,
     computes fundamental ratings, and synthesizes a full financial report.
+    Uses Redis caching to instantly return previously computed research reports.
     """
-    if not request.prompt.strip():
+    clean_prompt = request.prompt.strip().lower()
+    if not clean_prompt:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Prompt cannot be empty."
         )
+
+    cached_response = cache_get(clean_prompt)
+    if cached_response:
+        print(f"Cache hit for prompt: {clean_prompt}")
+        return ResearchResponse(**cached_response)
 
     try:
         # Prepare initial state input for LangGraph
@@ -51,12 +58,14 @@ async def run_equity_research(request: ResearchRequest):
         mode = final_state.get("mode", "single_stock")
         report = final_state.get("final_report", "No report was generated.")
 
-        return ResearchResponse(
-            status="success",
-            mode=mode,
-            tickers=tickers,
-            report=report
-        )
+        response_payload = {
+            "status" : "success",
+            "mode" : mode,
+            "tickers" : tickers,
+            "report" : report
+        }
+        cache_set(clean_prompt, response_payload, ttl_seconds=3600)
+        return ResearchResponse(**response_payload)
 
     except Exception as e:
         raise HTTPException(
