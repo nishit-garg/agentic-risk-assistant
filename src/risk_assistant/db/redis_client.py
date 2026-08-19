@@ -81,3 +81,30 @@ def cache_set(prompt: str, response_payload: Dict[str, Any], ttl_seconds: int = 
         print("Successfully cached response in RedisVL.")
     except Exception as e:
         print(f"Error storing in semantic cache: {e}")
+
+
+def get_cached_ticker_data(ticker: str) -> Optional[Dict[str, Any]]:
+        if not IS_REDIS_AVAILABLE or not raw_redis_client:
+            return None
+        try:
+            raw_data = raw_redis_client.get(f"ticker_cache:{ticker.upper()}")
+            if raw_data:
+                print(f"yfinance Redis Cache HIT for ticker: {ticker.upper()}")
+                return json.loads(raw_data)
+        except Exception as e:
+            print(f"Error reading ticker cache from Redis: {e}")
+        return None
+
+
+def set_cached_ticker_data(ticker: str, data: Dict[str, Any] , ttl_seconds: int = 900) -> None:
+        if not IS_REDIS_AVAILABLE or not raw_redis_client:
+            return
+        try:
+            raw_redis_client.setex(
+                name=f"ticker_cache:{ticker.upper()}",
+                time=ttl_seconds,
+                value=json.dumps(data)
+            )
+            print(f"Cached yfinance data in Redis for ticker: {ticker.upper()}")
+        except Exception as e:
+            print(f"Error writing ticker cache to Redis: {e}")
