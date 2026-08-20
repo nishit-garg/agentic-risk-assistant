@@ -34,3 +34,26 @@ docker run -d --name redis-stack -p 6379:6379 -p 8001:8001 redis/redis-stack:lat
 uvicorn src.risk_assistant.main:app --reload --port 8000
 ```
 Open http://localhost:8000/docs to test the API via Swagger UI. View your semantic cache data inside Redis Insight at http://localhost:8001.
+
+## 🐳 Quickstart with Docker Compose
+
+Run the entire platform—FastAPI application server and Redis Stack (Vector DB)—in isolated containers with a single command:
+
+### Prerequisites
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
+- Environment variables configured in a `.env` file at the project root:
+  ```env
+  OPENAI_API_KEY=your_openai_api_key_here
+  ```
+  
+### Build images and start all services in background mode
+docker compose up --build -d
+
+### Verify container statuses
+docker compose ps
+
+### Follow API logs
+docker compose logs -f api
+
+### Stop all running containers
+docker compose down
