@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str
     LLM_MODEL: str = "gpt-4o-mini"
 
+    # Redis Settings
+    REDIS_URL: str = "redis://localhost:6379"
+
     # Enable reading from .env file automatically
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
