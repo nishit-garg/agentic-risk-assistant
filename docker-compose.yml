@@ -32,5 +32,23 @@ services:
       redis:
         condition: service_healthy
 
+  ui:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.11-slim
+        WORKDIR /app
+        COPY ui/requirements.txt .
+        RUN pip install --no-cache-dir -r requirements.txt
+        COPY ui/ .
+        EXPOSE 8501
+        CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    ports:
+      - "8501:8501"
+    environment:
+      - API_HOST=http://api:8000
+    depends_on:
+      - api
+
 volumes:
   redis_data:
